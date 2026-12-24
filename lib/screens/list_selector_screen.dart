@@ -199,7 +199,11 @@ class _ListSelectorScreenState extends State<ListSelectorScreen> with UpdateChec
               : RefreshIndicator(
                   onRefresh: _loadLists,
                   child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: EdgeInsets.only(
+                      top: AppSpacing.sm,
+                      bottom: AppConstraints.listBottomClearance +
+                          MediaQuery.paddingOf(context).bottom,
+                    ),
                     itemCount: _lists.length,
                     itemBuilder: (context, index) {
                       final list = _lists[index];

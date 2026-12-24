@@ -64,6 +64,7 @@ class AppConstraints {
   static const int productSearchDebounceMs = 300;
   static const int syncIntervalSeconds = 30;
   static const double minTouchTarget = 48.0;
+  static const double listBottomClearance = 88.0;
 }
 
 class AppDecorations {

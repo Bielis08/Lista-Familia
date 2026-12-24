@@ -2,8 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+- "Buscar actualizaciones" option in the list selector screen (start screen) app bar menu
+
 ### Changed
 - Updated Gradle wrapper to 9.5.0, Android Gradle Plugin to 9.3.1 and Kotlin to 2.4.20 to support Flutter 3.50.x (stable)
+
+### Fixed
+- Last list item on the list selector screen was hidden behind the FAB and the Android system navigation bar
 
 ## [0.6.0] - 2026-08-04
 
