@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'screens/list_selector_screen.dart';
 import 'services/supabase_service.dart';
 import 'database/app_database.dart';

@@ -7,6 +7,7 @@
 
 ### Changed
 - Updated Gradle wrapper to 9.5.0, Android Gradle Plugin to 9.3.1 and Kotlin to 2.4.20 to support Flutter 3.50.x (stable)
+- Migrated UI imports from `package:flutter/material.dart` to `package:material_ui/material_ui.dart`, eliminating all `flutter analyze` deprecation notices
 
 ### Fixed
 - Last list item on the list selector screen was hidden behind the FAB and the Android system navigation bar
