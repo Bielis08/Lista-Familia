@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- Updated Gradle wrapper to 9.5.0, Android Gradle Plugin to 9.3.1 and Kotlin to 2.4.20 to support Flutter 3.50.x (stable)
+
 ## [0.6.0] - 2026-08-04
 
 ### Changed
