@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lista_familia/constants.dart';
 import 'package:lista_familia/database/app_database.dart';
 import 'package:lista_familia/repositories/local_product_repository.dart';
 import 'package:lista_familia/repositories/product_repository_impl.dart';
@@ -53,6 +54,30 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Buscar actualizaciones'), findsOneWidget);
+
+      await unmount(tester);
+    });
+
+    testWidgets('leaves room below last list for FAB and system navigation bar', (tester) async {
+      await local.addList('Supermercado', '🛒');
+
+      const bottomInset = 34.0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(
+              padding: EdgeInsets.only(bottom: bottomInset),
+            ),
+            child: ListSelectorScreen(repository: repository),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final listView = tester.widget<ListView>(find.byType(ListView));
+      final padding = listView.padding! as EdgeInsets;
+      expect(padding.bottom, bottomInset + AppConstraints.listBottomClearance);
 
       await unmount(tester);
     });
