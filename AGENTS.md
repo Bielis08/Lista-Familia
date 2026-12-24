@@ -15,7 +15,7 @@ lib/
 ├── constants.dart              # App-wide constants (colors, spacing, defaults)
 ├── theme.dart                  # Centralized theme definition
 ├── database/
-│   ├── app_database.dart       # DB connection & migrations (schema v3)
+│   ├── app_database.dart       # DB connection & migrations (schema v5)
 │   ├── tables/
 │   │   ├── products.dart       # ProductTable schema with sync metadata + explicit PK
 │   │   └── lists.dart          # ListTable schema with dirty tracking + explicit PK
@@ -43,7 +43,8 @@ lib/
     ├── sync_status_bar.dart     # Sync status indicator
     ├── update_dialog.dart       # Update dialog widget
     ├── name_icon_dialog.dart    # Name+icon dialog owning its controllers
-    └── name_quantity_dialog.dart # Name+quantity dialog owning its controllers
+    ├── name_quantity_dialog.dart # Name+quantity dialog owning its controllers
+    └── update_check_mixin.dart  # Shared check-for-update flow mixin
 ```
 
 ## Key Files for Changes
@@ -59,6 +60,26 @@ lib/
 - `test/unit/services/update_service_test.dart` - Update system tests (SemVer, check, download)
 - `test/unit/services/sync_service_test.dart` - Sync status/pending tests
 - `test/unit/database/list_dao_test.dart` - List DAO count/soft-deleted queries
+- `test/widget/home_screen_total_test.dart` - Home screen total price widget tests
+- `test/widget/product_item_test.dart` - Product item widget tests
+- `supabase/migrations/002_add_lists.sql` - SQL migration for lists support in Supabase
+
+## Git Workflow
+- **`main`**: stable / released code only. Never work directly on it.
+- **`develop`**: integration branch. All finished features are merged here first.
+- **Feature branches**: `feature/<nombre-descriptivo>` (lowercase, hyphens, e.g. `feature/exportar-lista`), always created from `develop`.
+- One branch per feature/fix; do not mix unrelated changes.
+- When a feature is finished: merge it into `develop`, delete the feature branch. Release by merging `develop` into `main`, bumping `pubspec.yaml` version and updating `CHANGELOG.md`.
+
+```bash
+git checkout develop
+git pull
+git checkout -b feature/<nombre>
+# ... work, test, commit ...
+git checkout develop
+git merge feature/<nombre>
+git branch -d feature/<nombre>
+```
 
 ## Commands
 ```bash
@@ -73,7 +94,7 @@ flutter build apk --dart-define=SUPABASE_URL=URL --dart-define=SUPABASE_KEY=KEY 
 ## Supabase Config
 - URL: `https://gjkmrlaiipzabpuvwfyr.supabase.co`
 - Tables:
-  - `products` (id TEXT PK, name, is_checked, is_important, quantity, created_by, created_at, position, list_id, dirty, deleted, last_modified, synced_at, user_id)
+  - `products` (id TEXT PK, name, is_checked, is_important, quantity, created_by, created_at, position, list_id, price, dirty, deleted, last_modified, synced_at, user_id)
   - `lists` (id TEXT PK, name, icon, position, created_at, dirty, deleted, last_modified, synced_at, user_id)
 - Realtime: enabled on both `products` and `lists` tables
 - RLS: open policies for anon role (family use)
@@ -90,11 +111,12 @@ flutter build apk --dart-define=SUPABASE_URL=URL --dart-define=SUPABASE_KEY=KEY 
 ## Maintenance Rules
 
 ### When adding new functionality:
-1. **Update AGENTS.md** - Add new files to Architecture section
-2. **Update Supabase schema** - If new columns/tables needed
-3. **Update constants.dart** - Add new colors/spacing/constants
-4. **Add tests** - Write unit tests for new logic
-5. **Run `dart run build_runner build`** - After any schema changes in Drift tables
+1. **Create a feature branch** - `feature/<nombre>` from `develop` (see Git Workflow)
+2. **Update AGENTS.md** - Add new files to Architecture section
+3. **Update Supabase schema** - If new columns/tables needed
+4. **Update constants.dart** - Add new colors/spacing/constants
+5. **Add tests** - Write unit tests for new logic
+6. **Run `dart run build_runner build`** - After any schema changes in Drift tables
 
 ### When modifying database schema:
 1. Update `lib/database/tables/` file

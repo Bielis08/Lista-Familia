@@ -1,15 +1,14 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../constants.dart';
 import '../models/product.dart';
 import '../repositories/product_repository_impl.dart';
 import '../services/sync_service.dart';
-import '../services/update_service.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/name_quantity_dialog.dart';
 import '../widgets/product_item.dart';
 import '../widgets/sync_status_bar.dart';
-import '../widgets/update_dialog.dart';
+import '../widgets/update_check_mixin.dart';
 
 class HomeScreen extends StatefulWidget {
   final ProductRepositoryImpl repository;
@@ -29,15 +28,13 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with UpdateCheckMixin<HomeScreen> {
   final TextEditingController _controller = TextEditingController();
-  final UpdateService _updateService = UpdateService();
   List<Product> _products = [];
   bool _isLoading = true;
   bool _isAdding = false;
   bool _isViewMode = true;
   bool _isConnected = true;
-  bool _isCheckingUpdate = false;
   String _searchQuery = '';
   int _pendingCount = 0;
   SyncStatus _syncStatus = SyncStatus.idle;
@@ -396,49 +393,6 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Product> get _emptyProducts =>
       _filteredProducts.where((p) => p.quantity == 0).toList();
 
-  Future<void> _checkForUpdate() async {
-    if (_isCheckingUpdate) return;
-    setState(() => _isCheckingUpdate = true);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Buscando actualizaciones...'),
-        duration: Duration(seconds: 1),
-      ),
-    );
-
-    final result = await _updateService.checkForUpdate();
-
-    if (!mounted) return;
-    setState(() => _isCheckingUpdate = false);
-
-    switch (result.status) {
-      case UpdateCheckStatus.updateAvailable:
-        if (result.hasUpdate) {
-          UpdateDialog.show(context, result.release!, _updateService);
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('No se pudo comprobar la version'),
-            ),
-          );
-        }
-      case UpdateCheckStatus.upToDate:
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Ya tienes la ultima version'),
-            backgroundColor: Colors.green,
-          ),
-        );
-      case UpdateCheckStatus.error:
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No se pudo comprobar. Revisa tu conexion.'),
-            backgroundColor: Colors.orange,
-          ),
-        );
-    }
-  }
-
   Widget _buildProductItem(Product product) {
     return ProductItem(
       key: ValueKey(product.id),
@@ -534,7 +488,7 @@ class _HomeScreenState extends State<HomeScreen> {
               } else if (value == 'delete_all') {
                 Future.delayed(Duration.zero, _confirmDeleteAll);
               } else if (value == 'check_update') {
-                _checkForUpdate();
+                checkForUpdate();
               }
             },
             itemBuilder: (context) => [
@@ -565,16 +519,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-              const PopupMenuItem(
-                value: 'check_update',
-                child: Row(
-                  children: [
-                    Icon(Icons.system_update_outlined, size: 20),
-                    SizedBox(width: 10),
-                    Text('Buscar actualizaciones'),
-                  ],
-                ),
-              ),
+              buildCheckUpdateMenuItem(),
             ],
             icon: const Icon(Icons.more_vert, color: Colors.white),
           ),
