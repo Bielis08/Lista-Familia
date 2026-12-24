@@ -31,7 +31,9 @@ UI (Flutter) → ProductRepository → Local DB (Drift/SQLite) ←→ Supabase (
 ## Getting Started
 
 ### Prerequisites
-- Flutter SDK (3.x+)
+- Flutter SDK (3.x+, stable with Dart >= 3.12.2)
+- JDK 21 (17+ required by Gradle/AGP)
+- Android SDK with accepted licenses
 - Supabase account (free tier)
 
 ### Installation
@@ -40,6 +42,21 @@ UI (Flutter) → ProductRepository → Local DB (Drift/SQLite) ←→ Supabase (
 git clone https://github.com/Bielis08/Lista-Familia.git
 cd Lista-Familia
 flutter pub get
+```
+
+### Git workflow
+
+- `main` is for released, stable versions only. Never work directly on it.
+- `develop` is the integration branch where features are merged.
+- Each feature/fix is developed in its own branch created from `develop`: `feature/<nombre-descriptivo>` (lowercase, hyphens).
+
+```bash
+git checkout develop
+git checkout -b feature/<nombre>
+# ... work and commit ...
+git checkout develop
+git merge feature/<nombre>
+git branch -d feature/<nombre>
 ```
 
 ### Run
