@@ -5,6 +5,7 @@ import '../models/list_model.dart';
 import '../repositories/product_repository_impl.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/name_icon_dialog.dart';
+import '../widgets/update_check_mixin.dart';
 import 'home_screen.dart';
 
 class ListSelectorScreen extends StatefulWidget {
@@ -16,7 +17,7 @@ class ListSelectorScreen extends StatefulWidget {
   State<ListSelectorScreen> createState() => _ListSelectorScreenState();
 }
 
-class _ListSelectorScreenState extends State<ListSelectorScreen> {
+class _ListSelectorScreenState extends State<ListSelectorScreen> with UpdateCheckMixin<ListSelectorScreen> {
   List<ListModel> _lists = [];
   bool _isLoading = true;
   StreamSubscription<List<ListModel>>? _subscription;
@@ -175,6 +176,17 @@ class _ListSelectorScreenState extends State<ListSelectorScreen> {
           decoration: const BoxDecoration(gradient: AppColors.appGradient),
         ),
         title: const Text('Mis Listas'),
+        actions: [
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              if (value == 'check_update') {
+                checkForUpdate();
+              }
+            },
+            itemBuilder: (context) => [buildCheckUpdateMenuItem()],
+            icon: const Icon(Icons.more_vert, color: Colors.white),
+          ),
+        ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
