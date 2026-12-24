@@ -43,7 +43,8 @@ lib/
     ├── sync_status_bar.dart     # Sync status indicator
     ├── update_dialog.dart       # Update dialog widget
     ├── name_icon_dialog.dart    # Name+icon dialog owning its controllers
-    └── name_quantity_dialog.dart # Name+quantity dialog owning its controllers
+    ├── name_quantity_dialog.dart # Name+quantity dialog owning its controllers
+    └── update_check_mixin.dart  # Shared check-for-update flow mixin
 ```
 
 ## Key Files for Changes
